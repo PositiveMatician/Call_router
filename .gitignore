@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.env
+
+# Audio
+*.wav
+*.mp3
+
+# Assets (Large binaries)
+assets/piper/
+assets/*.onnx
+assets/*.json
+
+# Logs
+*.log
