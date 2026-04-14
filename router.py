@@ -50,6 +50,9 @@ class CallRouter:
         audio_buffer = []
         silent_chunks = 0
         
+        # Start the LLM session
+        self.llm.start_session()
+        
         try:
             with sd.InputStream(samplerate=SAMPLE_RATE, 
                                 device=DEVICE_INDEX, 
@@ -105,11 +108,14 @@ class CallRouter:
                     except queue.Empty:
                         continue
         except KeyboardInterrupt:
-            print("\nStopping...")
+            print("\nStopping (KeyboardInterrupt)...")
         except Exception as e:
-            print(f"Error: {e}")
+            print(f"Error in main loop: {e}")
         finally:
             self.is_running = False
+            # Ensure the session is ended and log is generated
+            self.llm.end_session()
+            print("--- Call Router AI Stopped ---")
 
 if __name__ == "__main__":
     # Choose 'premade' or 'piper'
