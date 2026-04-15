@@ -72,7 +72,7 @@ def test_2_full_loop():
     print(f"  Detected Caller Emotion: {caller_emotion}")
     
     # Get response
-    response_raw = llm.get_response(text, caller_emotion)
+    response_raw = llm.get_response(text, intensity)
     print(f"  LLM Raw Response: {response_raw}")
     
     # Parse emotion (manually here or use the logic from router.py)

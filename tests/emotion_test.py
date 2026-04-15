@@ -37,7 +37,7 @@ def run_emotional_test(name, text, input_emotion, intensity):
     
     # 3. LLM Response
     print("Getting AI response...")
-    llm_raw = llm.get_response(transcribed_text, detected_emotion)
+    llm_raw = llm.get_response(transcribed_text, intensity)
     
     # Parse tag
     match = re.search(r"\[([A-Z]+)\]", llm_raw)

@@ -32,14 +32,31 @@ class CallRouter:
             print(status, file=sys.stderr)
         self.audio_queue.put(indata.copy())
 
-    def parse_llm_response(self, response):
-        """Extracts emotion tag and clean text from LLM response."""
-        # Matches tags like [HAPPY], [ANGRY], etc.
-        match = re.search(r"\[([A-Z]+)\]", response)
-        emotion = match.group(1) if match else "NEUTRAL"
-        # Remove tag from text
-        clean_text = re.sub(r"\[[A-Z]+\]", "", response).strip()
-        return clean_text, emotion
+    def parse_llm_response(self, raw_text):
+        """Parses [EMOTION] and <END_CALL> from the response."""
+        resp_emotion = "NEUTRAL"
+        end_call = False
+        
+        # Check for emotion tag
+        match = re.search(r"\[([A-Z]+)\]", raw_text)
+        if match:
+            resp_emotion = match.group(1).upper()
+            
+        # Check for end call tag
+        if "<END_CALL>" in raw_text:
+            end_call = True
+            
+        # Clean text
+        clean_text = re.sub(r"\[[A-Z]+\]", "", raw_text)
+        clean_text = clean_text.replace("<END_CALL>", "").strip()
+        
+        return clean_text, resp_emotion, end_call
+
+    def handle_end_call(self):
+        """Placeholder for custom logic to be executed when the AI ends the call."""
+        print("[Router] <END_CALL> detected. Executing end-of-call handler...")
+        # Future: Trigger webhook, hang up via AT command, etc.
+        pass
 
     def run(self):
         print(f"--- Call Router AI Started ---")
@@ -101,23 +118,24 @@ class CallRouter:
                                 
                             print(f"  [User] {text} (Intensity: {intensity:.2f})")
                             
-                            # 2. Emotion Detection (Text + Intensity)
-                            caller_emotion = self.llm.detect_emotion(text, intensity)
-                            print(f"  [Detected Emotion] {caller_emotion}")
-                            
-                            # 3. LLM Response
-                            llm_raw_response = self.llm.get_response(text, caller_emotion)
-                            resp_text, resp_emotion = self.parse_llm_response(llm_raw_response)
+                            # 2. Optimized Unified LLM Response (Detection happens inside)
+                            llm_raw_response = self.llm.get_response(text, intensity)
+                            resp_text, resp_emotion, should_end = self.parse_llm_response(llm_raw_response)
                             print(f"  [AI] ({resp_emotion}) {resp_text}")
                             
-                            # 4. TTS
+                            # 3. TTS
                             audio_out = self.tts.speak(resp_text, resp_emotion)
                             
-                            # 5. Playback
+                            # 4. Playback
                             if len(audio_out) > 0:
                                 sd.play(audio_out, SAMPLE_RATE, device=DEVICE_INDEX)
                                 sd.wait()
                                 print("  [Finished Speaking] Listening again...")
+                                
+                            # 5. Handle End Call
+                            if should_end:
+                                self.handle_end_call()
+                                # Optional: self.is_running = False or reset session
                                 
                     except queue.Empty:
                         continue

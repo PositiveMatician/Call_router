@@ -48,7 +48,7 @@ def run_hindi_test():
     detected_emotion = llm.detect_emotion(transcribed, intensity)
     print(f"  [Detected Emotion] {detected_emotion}")
     
-    llm_raw = llm.get_response(transcribed, detected_emotion)
+    llm_raw = llm.get_response(transcribed, intensity)
     print(f"  [AI Raw Response] {llm_raw}")
     
     # Parse tag

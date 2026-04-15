@@ -46,7 +46,7 @@ def run_multi_turn_test():
         print(f"  [STT Output] '{transcribed}'")
         
         # 3. Get LLM Response (Maintains context)
-        response_raw = llm.get_response(transcribed)
+        response_raw = llm.get_response(transcribed, intensity)
         
         # Parse emotion/tag
         match = re.search(r"\[([A-Z]+)\]", response_raw)

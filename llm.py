@@ -41,16 +41,15 @@ class LLMProcessor:
         self.session_active = True
         system_prompt = f"{self.persona}\n\nCORE RULES:\n{self.instructions}"
         self.history = [{"role": "system", "content": system_prompt}]
-        print("[LLM] Session started with persona config.")
+        print("[LLM] Session started with persona config (Single-call mode).")
 
-    def get_response(self, user_text, emotion=None):
-        """Gets a response from Groq based on user text and detected emotion."""
+    def get_response(self, user_text, intensity=0.0):
+        """Gets a unified response from Groq including emotion and termination check."""
         if not self.session_active:
             self.start_session()
 
-        content = user_text
-        if emotion:
-            content = f"(Caller sounds {emotion}) {user_text}"
+        # Combine intensity into the user message for single-call processing
+        content = f"(Audio intensity: {intensity:.2f}) {user_text}"
             
         self.history.append({"role": "user", "content": content})
         
@@ -66,7 +65,7 @@ class LLMProcessor:
             return response_text
         except Exception as e:
             print(f"Error in Groq API: {e}")
-            return "[NEUTRAL] I'm sorry, I have to go soon, but how can I help quickly?"
+            return "[NEUTRAL] I'm sorry, could you repeat that? <END_CALL>"
 
     def end_session(self):
         """Ends the session, generates a summary, and logs it."""
@@ -81,7 +80,6 @@ class LLMProcessor:
 
     def generate_summary(self):
         """Asks the LLM to summarize the conversation history."""
-        # Create a special prompt for summary
         history_text = "\n".join([f"{m['role']}: {m['content']}" for m in self.history if m['role'] != 'system'])
         prompt = f"Summarize the following phone call conversation concisely for a log entry. Focus on what the caller wanted and what the resolution was:\n\n{history_text}"
         
@@ -110,25 +108,10 @@ class LLMProcessor:
         print(f"[LLM] Summary logged to {log_file}")
 
     def detect_emotion(self, text, intensity=0.0):
-        """Helper to detect emotion from text and audio intensity."""
-        prompt = f"Analyze the emotion of this transcribed phone text: '{text}'. Intensity score (0-1): {intensity}. Return ONLY the word: HAPPY, ANGRY, NEUTRAL, SAD, or FRUSTRATED. No other text."
-        
-        try:
-            chat_completion = self.client.chat.completions.create(
-                messages=[{"role": "user", "content": prompt}],
-                model=self.model_name,
-                temperature=0.0,
-                max_tokens=5
-            )
-            resp = chat_completion.choices[0].message.content.strip().upper()
-            for valid in ["HAPPY", "ANGRY", "NEUTRAL", "SAD", "FRUSTRATED"]:
-                if valid in resp: return valid
-            return "NEUTRAL"
-        except:
-            return "NEUTRAL"
+        """DEPRECATED: Emotion detection is now handled in get_response."""
+        return "NEUTRAL"
 
 if __name__ == "__main__":
     llm = LLMProcessor()
     llm.start_session()
-    print(llm.get_response("Hello, I'm calling about the missing package."))
-    llm.end_session()
+    print(llm.get_response("Hello, I'm calling about the missing package.", intensity=0.8))
