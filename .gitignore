@@ -8,6 +8,7 @@ venv/
 # Audio
 *.wav
 *.mp3
+*.npy
 
 # Assets (Large binaries)
 assets/piper/

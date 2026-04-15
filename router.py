@@ -5,10 +5,12 @@ import queue
 import numpy as np
 import sounddevice as sd
 import re
+from scipy.io import wavfile
 
 from stt import STTProcessor
 from llm import LLMProcessor
 from tts import TTSProvider
+from mislead import FillerManager
 
 # Constants
 DEVICE_INDEX = 8
@@ -24,6 +26,7 @@ class CallRouter:
         self.stt = STTProcessor(model_size="base")
         self.llm = LLMProcessor()
         self.tts = TTSProvider(engine_type=tts_type)
+        self.filler = FillerManager(device_index=DEVICE_INDEX, sample_rate=SAMPLE_RATE)
         self.audio_queue = queue.Queue()
         self.is_running = False
 
@@ -105,6 +108,9 @@ class CallRouter:
                         if silent_chunks > (SILENCE_DURATION / CHUNK_DURATION) and len(audio_buffer) > (SAMPLE_RATE / CHUNK_SIZE):
                             print("\n[User silence detected] Processing...")
                             
+                            # START FILLER (Mask Latency)
+                            self.filler.start()
+                            
                             # Flatten buffer
                             full_audio = np.concatenate(audio_buffer).flatten().astype(np.float32)
                             audio_buffer = []
@@ -114,6 +120,7 @@ class CallRouter:
                             text, intensity = self.stt.transcribe(full_audio, samplerate=SAMPLE_RATE)
                             if not text:
                                 print("  (No speech detected)")
+                                self.filler.stop()
                                 continue
                                 
                             print(f"  [User] {text} (Intensity: {intensity:.2f})")
@@ -125,6 +132,9 @@ class CallRouter:
                             
                             # 3. TTS
                             audio_out = self.tts.speak(resp_text, resp_emotion)
+                            
+                            # STOP FILLER (Transition to real response)
+                            self.filler.stop()
                             
                             # 4. Playback
                             if len(audio_out) > 0:

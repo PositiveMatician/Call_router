@@ -55,7 +55,7 @@ class PiperTTS(BaseTTS):
         audio_np = np.frombuffer(audio_data, dtype=np.int16).astype(np.float32) / 32768.0
         
         # Resample to 48kHz for consistency
-        PIPER_BASE_RATE = 16000 
+        PIPER_BASE_RATE = 22050 
         if self.sample_rate != PIPER_BASE_RATE:
             from scipy.signal import resample
             num_samples = int(len(audio_np) * self.sample_rate / PIPER_BASE_RATE)
