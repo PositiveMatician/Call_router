@@ -1,3 +1,6 @@
+
+
+import random
 import sys
 import os
 import time
@@ -70,7 +73,7 @@ def worker_process_audio():
                 # 2. Filler (Acknowledge chunk completion)
                 if INJECT_FILLER:
                     print("  [Filler] Injecting 'hmmmm'...")
-                    inject_audio("hmmmm", emotion="NEUTRAL")
+                    inject_audio(random.choice(["hmmmm" , "uh huh", "okay"]), emotion="NEUTRAL")
 
                 # 3. Transcribe
                 print(f"  [Worker] Transcribing...")
