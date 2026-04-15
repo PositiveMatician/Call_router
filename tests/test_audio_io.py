@@ -1,6 +1,8 @@
-# This script is for testing wheather after pairing with phone we can process the audio or not.
-#
-#
+"""
+Hardware verification script for testing Bluetooth HFP audio link.
+Records 5 seconds of audio from the caller and plays it back.
+Used to confirm Device Index 8 and sample rate settings are correct.
+"""
 import sounddevice as sd
 import numpy as np
 import scipy.io.wavfile as wav

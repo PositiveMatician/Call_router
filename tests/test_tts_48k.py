@@ -1,6 +1,12 @@
 import sys
 import os
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+
+"""
+High-definition audio test to verify 48kHz output.
+Generates a greeting from EdgeTTS and saves it as a WAV file.
+Checks that the actual sample rate in the file matches 48,000Hz.
+"""
 import os
 import numpy as np
 from scipy.io import wavfile

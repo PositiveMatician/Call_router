@@ -3,6 +3,12 @@ import os
 import argparse
 import datetime
 import numpy as np
+
+"""
+Utility script to inject AI-generated audio into an active call.
+Takes text as input, generates 48kHz audio with EdgeTTS, 
+saves a log to logs/audio/, and plays it to Device Index 8.
+"""
 import sounddevice as sd
 from scipy.io import wavfile
 

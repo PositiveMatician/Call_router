@@ -1,5 +1,8 @@
-# Run this before a call and after a call , you should see a new device while on a call , not the index of it , that is you input device index
-
+"""
+Utility to list and identify all sound devices (Input/Output).
+Run this before and after starting a phone call to identify the 
+newly created Bluetooth HFP card and its index.
+"""
 import pyaudio
 
 p = pyaudio.PyAudio()

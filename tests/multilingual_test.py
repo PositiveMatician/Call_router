@@ -1,6 +1,12 @@
 import sys
 import os
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+
+"""
+Multilingual test for Hindi and English bilingual support.
+Verifies STT transcription of Hindi audio, LLM language detection,
+and 48kHz female Hindi voice synthesis (Swara).
+"""
 import os
 import numpy as np
 from scipy.io import wavfile

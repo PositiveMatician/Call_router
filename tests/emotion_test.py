@@ -1,7 +1,12 @@
 import sys
 import os
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
-import os
+
+"""
+Scenario test for verifying emotional response handling.
+Simulates callers with extreme emotions (JOY, RAGE, SORROW),
+verifies LLM detection, and checks specialized TTS voice selection.
+"""
 import numpy as np
 from scipy.io import wavfile
 from tts import TTSProvider

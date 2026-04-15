@@ -1,6 +1,12 @@
 import sys
 import os
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+
+"""
+End-to-end integration test for the full call router pipeline.
+Simulates a single-turn conversation by synthesizing a caller input,
+transcribing it, processing through the LLM, and generating a response.
+"""
 import os
 import numpy as np
 from scipy.io import wavfile

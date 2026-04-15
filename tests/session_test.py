@@ -1,6 +1,12 @@
 import sys
 import os
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+
+"""
+Multi-turn session test to verify persistent context and call logging.
+Simulates a 3-turn interactive conversation and checks if the LLM
+maintains state and if a final summary log is correctly generated.
+"""
 import os
 import numpy as np
 from scipy.io import wavfile
