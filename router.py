@@ -12,7 +12,7 @@ from tts import TTSProvider
 
 # Constants
 DEVICE_INDEX = 8
-SAMPLE_RATE = 16000
+SAMPLE_RATE = 48000
 CHANNELS = 1
 SILENCE_THRESHOLD = 0.05
 SILENCE_DURATION = 1.2  # Seconds of silence to trigger response
@@ -44,6 +44,19 @@ class CallRouter:
     def run(self):
         print(f"--- Call Router AI Started ---")
         print(f"Using Device Index: {DEVICE_INDEX}")
+        
+        # Diagnostics
+        try:
+            info = sd.query_devices(DEVICE_INDEX)
+            print(f"  Device Name: {info['name']}")
+            print(f"  Max Input Channels: {info['max_input_channels']}")
+            print(f"  Max Output Channels: {info['max_output_channels']}")
+            print(f"  Default Sample Rate: {info['default_samplerate']}")
+            if info['max_input_channels'] < CHANNELS:
+                print(f"WARNING: Device {DEVICE_INDEX} only supports {info['max_input_channels']} input channels, but {CHANNELS} requested.")
+        except Exception as e:
+            print(f"Failed to query device {DEVICE_INDEX}: {e}")
+
         print(f"Listening for audio...")
         
         self.is_running = True
@@ -54,6 +67,7 @@ class CallRouter:
         self.llm.start_session()
         
         try:
+            # We record at SAMPLE_RATE (e.g. 48000)
             with sd.InputStream(samplerate=SAMPLE_RATE, 
                                 device=DEVICE_INDEX, 
                                 channels=CHANNELS, 
@@ -79,8 +93,8 @@ class CallRouter:
                             audio_buffer = []
                             silent_chunks = 0
                             
-                            # 1. STT + Intensity
-                            text, intensity = self.stt.transcribe(full_audio)
+                            # 1. STT + Intensity (STT now handles internal resampling to 16k)
+                            text, intensity = self.stt.transcribe(full_audio, samplerate=SAMPLE_RATE)
                             if not text:
                                 print("  (No speech detected)")
                                 continue

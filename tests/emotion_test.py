@@ -1,3 +1,6 @@
+import sys
+import os
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 import os
 import numpy as np
 from scipy.io import wavfile
@@ -17,7 +20,7 @@ def run_emotional_test(name, text, input_emotion, intensity):
     print(f"Generating input audio: '{text}'")
     input_audio = tts.speak(text, emotion=input_emotion)
     input_file = f"test_{name.lower()}_input.wav"
-    wavfile.write(input_file, 16000, (input_audio * 32767).astype(np.int16))
+    wavfile.write(input_file, 48000, (input_audio * 32767).astype(np.int16))
     
     # 2. Transcribe & Detect Emotion
     print("Transcribing and detecting emotion...")
@@ -41,7 +44,7 @@ def run_emotional_test(name, text, input_emotion, intensity):
     print("Synthesizing final response...")
     output_audio = tts.speak(resp_text, resp_emotion)
     output_file = f"test_{name.lower()}_output.wav"
-    wavfile.write(output_file, 16000, (output_audio * 32767).astype(np.int16))
+    wavfile.write(output_file, 48000, (output_audio * 32767).astype(np.int16))
     print(f"Saved: {output_file}")
 
 if __name__ == "__main__":

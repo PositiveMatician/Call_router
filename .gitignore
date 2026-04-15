@@ -16,3 +16,4 @@ assets/*.json
 
 # Logs
 *.log
+logs/

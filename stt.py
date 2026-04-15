@@ -10,7 +10,7 @@ class STTProcessor:
         self.model = WhisperModel(model_size, device=device, compute_type=compute_type)
         print("STT Model Loaded.")
 
-    def transcribe(self, audio_data, samplerate=16000):
+    def transcribe(self, audio_data, samplerate=48000):
         """
         Transcribes audio data (numpy array) to text.
         audio_data: np.array (float32)
@@ -18,7 +18,14 @@ class STTProcessor:
         if len(audio_data) == 0:
             return "", 0.0
             
-        # Calculate loudness (RMS)
+        # Resample to 16kHz if necessary (Whisper expects 16k)
+        if samplerate != 16000:
+            from scipy.signal import resample
+            num_samples = int(len(audio_data) * 16000 / samplerate)
+            audio_data = resample(audio_data, num_samples)
+            
+        # Calculate loudness (RMS) after resampling or before?
+        # Let's do it on the original data or resampled. Resampled is fine.
         rms = np.sqrt(np.mean(audio_data**2))
         intensity = min(rms * 10, 1.0) # Normalize loosely to 0-1
         

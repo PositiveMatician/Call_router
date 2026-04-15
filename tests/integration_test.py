@@ -1,3 +1,6 @@
+import sys
+import os
+sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 import os
 import numpy as np
 from scipy.io import wavfile
@@ -21,7 +24,7 @@ def test_1_tts_generation():
     filename = "test_dialogue.wav"
     # Convert float32 to int16 for wav file
     audio_int16 = (audio_data * 32767).astype(np.int16)
-    wavfile.write(filename, 16000, audio_int16)
+    wavfile.write(filename, 48000, audio_int16)
     
     if os.path.exists(filename) and os.path.getsize(filename) > 0:
         print(f"Success: '{filename}' created successfully ({os.path.getsize(filename)} bytes).")
@@ -82,7 +85,7 @@ def test_2_full_loop():
     if len(response_audio) > 0:
         output_file = "test_response.wav"
         res_int16 = (response_audio * 32767).astype(np.int16)
-        wavfile.write(output_file, 16000, res_int16)
+        wavfile.write(output_file, 48000, res_int16)
         print(f"Success: Full loop complete. Response saved to '{output_file}'.")
         return True
     else:
